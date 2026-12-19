@@ -6,7 +6,12 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .env
-data/
+data/*
+!data/warehouse/
+data/warehouse/*
+!data/warehouse/space/
+data/warehouse/space/*
+!data/warehouse/space/space.duckdb
 dbt/target/
 dbt/logs/
 dbt/.user.yml
