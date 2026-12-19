@@ -1,3 +1,5 @@
+{{ config(materialized='table') }}
+
 SELECT
     extracted_at,
     planet->>'pl_name' as planet_name,
