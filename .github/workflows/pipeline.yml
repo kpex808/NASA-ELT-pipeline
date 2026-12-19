@@ -1,0 +1,54 @@
+name: Pipeline
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Monday 06:00 UTC
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      NASA_API_KEY: ${{ secrets.NASA_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check NASA_API_KEY
+        run: |
+          if [ -z "$NASA_API_KEY" ]; then
+            echo "NASA_API_KEY secret is missing"
+            exit 1
+          fi
+
+      - name: Extract and load exoplanets
+        run: |
+          python src/extract_exoplanets.py
+          python src/load_exoplanets.py
+
+      - name: Extract and load asteroids
+        run: |
+          python src/extract_asteroids.py
+          python src/load_asteroids.py
+
+      - name: Build and test marts
+        run: |
+          dbt run --project-dir dbt --profiles-dir dbt
+          dbt test --project-dir dbt --profiles-dir dbt
+
+      - name: Upload warehouse
+        uses: actions/upload-artifact@v4
+        with:
+          name: space-duckdb
+          path: data/warehouse/space/space.duckdb
