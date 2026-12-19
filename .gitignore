@@ -15,7 +15,6 @@ data/warehouse/space/*
 dbt/target/
 dbt/logs/
 dbt/.user.yml
-extract_asteroids.txt
 .DS_Store
 *.egg-info/
 dist/
