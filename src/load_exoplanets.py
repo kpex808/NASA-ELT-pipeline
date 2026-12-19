@@ -16,7 +16,7 @@ def latest_raw_file():
 
 
 def load_to_database(path, db_path):
-    text = path.read_text(encoding="utf-8")
+    planets = json.loads(path.read_text(encoding="utf-8"))
     extracted_at = path.stem.removeprefix("exoplanets_")
     WAREHOUSE_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -30,15 +30,14 @@ def load_to_database(path, db_path):
             """
         )
         conn.execute(f"DELETE FROM {TABLE}")
-        conn.execute(
-            f"INSERT INTO {TABLE} (extracted_at, payload) VALUES (?, ?::JSON)", [extracted_at, text]
+        conn.executemany(
+            f"INSERT INTO {TABLE} (extracted_at, payload) VALUES (?, ?::JSON)",
+            [(extracted_at, json.dumps(planet)) for planet in planets],
         )
-        count = conn.execute(f"SELECT json_array_length(payload) FROM {TABLE}").fetchone()[0]
+        count = conn.execute(f"SELECT count(*) FROM {TABLE}").fetchone()[0]
     return count
 
 if __name__ == "__main__":
     path = latest_raw_file()
     count = load_to_database(path, DB_PATH)
     print(f"{count} planets from {path.name}")
-
-
