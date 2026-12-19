@@ -1,0 +1,120 @@
+version: 2
+
+models:
+  - name: stg_exoplanets
+    description: One row per confirmed planet
+    columns:
+      - name: planet_name
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_planets
+    description: planets with a measured radius, plus a size class
+    columns:
+      - name: planet_name
+        tests:
+          - unique
+          - not_null
+      - name: size_class
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["Earth-sized", "Super-Earth", "Neptune-sized", "Jupiter-sized"]
+
+  - name: mart_discoveries_by_year
+    description: planet counts by discovery year and method
+    columns:
+      - name: discovery_year
+        tests:
+          - not_null
+      - name: discovery_method
+        tests:
+          - not_null
+      - name: planet_count
+        tests:
+          - not_null
+
+  - name: mart_size_classes
+    description: planet counts by size class
+    columns:
+      - name: size_class
+        tests:
+          - unique
+          - not_null
+      - name: planet_count
+        tests:
+          - not_null
+
+  - name: mart_facilities
+    description: planet counts by discovery facility
+    columns:
+      - name: discovery_facility
+        tests:
+          - unique
+          - not_null
+      - name: planet_count
+        tests:
+          - not_null
+
+  - name: mart_candidate_planets
+    description: planets in the Earth-like radius and temperature window
+    columns:
+      - name: planet_name
+        tests:
+          - unique
+          - not_null
+      - name: equilibrium_temperature_c
+        tests:
+          - not_null
+
+  - name: fct_close_approaches
+    description: one row per close approach from 5 Nov 2026 through 31 Dec 2027
+    columns:
+      - name: asteroid_id
+        tests:
+          - not_null
+      - name: approach_date
+        tests:
+          - not_null
+      - name: miss_distance_km
+        tests:
+          - not_null
+
+  - name: mart_approaches_by_day
+    description: close-approach counts by day
+    columns:
+      - name: approach_date
+        tests:
+          - unique
+          - not_null
+      - name: approach_count
+        tests:
+          - not_null
+      - name: hazardous_count
+        tests:
+          - not_null
+
+  - name: mart_hazardous_approaches
+    description: potentially hazardous approaches, nearest first
+    columns:
+      - name: asteroid_id
+        tests:
+          - not_null
+      - name: approach_date
+        tests:
+          - not_null
+      - name: miss_distance_km
+        tests:
+          - not_null
+
+  - name: mart_orbit_classes
+    description: orbit-class counts for the first five browse pages
+    columns:
+      - name: orbit_class
+        tests:
+          - unique
+          - not_null
+      - name: asteroid_count
+        tests:
+          - not_null

@@ -1,0 +1,7 @@
+elt_pipeline:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/warehouse/space/space.duckdb
+      schema: main

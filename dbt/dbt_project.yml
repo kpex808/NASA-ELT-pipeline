@@ -1,0 +1,15 @@
+name: elt_pipeline
+version: "1.0.0"
+config-version: 2
+profile: elt_pipeline
+
+model-paths: ["models"]
+
+models:
+  elt_pipeline:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table

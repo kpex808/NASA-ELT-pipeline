@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.env
+data/
+dbt/target/
+dbt/logs/
+dbt/.user.yml
+extract_asteroids.txt
+.DS_Store
+*.egg-info/
+dist/
+build/

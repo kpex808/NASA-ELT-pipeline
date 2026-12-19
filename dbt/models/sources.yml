@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: bronze
+    schema: bronze
+    tables:
+      - name: exoplanets_raw
+        columns:
+          - name: extracted_at
+          - name: payload
+      - name: asteroids_feed_raw
+        columns:
+          - name: source_file
+          - name: payload
+      - name: asteroids_browse_raw
+        columns:
+          - name: source_file
+          - name: payload
