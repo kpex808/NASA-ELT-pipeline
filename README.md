@@ -1,12 +1,12 @@
 # NASA ELT Pipeline
 
-ELT-Pipeline für Exoplaneten und erdnahe Asteroiden: NASA-APIs → JSON → DuckDB → dbt-Marts → Streamlit.
+ELT pipeline for exoplanets and near-Earth asteroids: NASA APIs → JSON → DuckDB → dbt marts → Streamlit.
 
-![Streamlit-App, Tab Planeten](docs/app-exoplaneten.png)
+![Streamlit app, Planets tab](docs/app-exoplaneten.png)
 
-Die App liest die fertige Datenbank `data/warehouse/space/space.duckdb`. Zum Anschauen reicht das Repo, ein NASA-API-Key ist dafür nicht nötig.
+The app reads the finished database `data/warehouse/space/space.duckdb`. The repository is enough to open the app. A NASA API key is not required.
 
-## App starten
+## Start the app
 
 Python 3.12.
 
@@ -16,7 +16,7 @@ python -m venv .venv
 .\.venv\Scripts\streamlit.exe run app.py
 ```
 
-Unter Linux oder macOS:
+On Linux or macOS:
 
 ```bash
 python3 -m venv .venv
@@ -25,10 +25,10 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-In der App gibt es zwei Bereiche:
+The app has two sections:
 
-- **Exoplaneten:** Entdeckungen nach Jahr und Methode, Größenklassen, Observatorien, Planeten nach Umlaufzeit und Radius sowie eine Himmelskarte, Kandidaten mit erdähnlichem Radius und Temperatur.
-- **Asteroiden:** Vorbeiflüge pro Tag, Abstand und Durchmesser, potenziell gefährliche Annäherungen, Bahnklassen aus den ersten fünf Katalogseiten.
+- **Exoplanets:** discoveries by year and method, size classes, observatories, planets by orbital period and radius plus a sky map, and candidates with an Earth-like radius and temperature.
+- **Asteroids:** approaches per day, distance and diameter, potentially hazardous approaches, and orbit classes from the first five catalog pages.
 
 ## Pipeline
 
@@ -46,36 +46,36 @@ NASA Exoplanet Archive          NASA NeoWs
               DuckDB bronze
                      │
                      ▼
-              dbt staging (Views)
+              dbt staging (views)
                      │
                      ▼
-              dbt marts (Tabellen)
+              dbt marts (tables)
                      │
                      ▼
                  Streamlit
 ```
 
-| Schritt | Dateien |
+| Step | Files |
 | --- | --- |
 | Extract | `src/extract_exoplanets.py`, `src/extract_asteroids.py` |
 | Load | `src/load_exoplanets.py`, `src/load_asteroids.py` |
 | Transform | `dbt/models/staging/`, `dbt/models/marts/` |
 | App | `app.py` |
 
-**Exoplaneten.** Ein Request holt den aktuellen Katalog. Der Load schreibt eine Bronze-Zeile pro Planet.
+**Exoplanets.** One request loads the current catalog. The load writes one bronze row per planet.
 
-**Asteroiden.** Der Feed liefert Vorbeiflüge vom 5. November 2026 bis 31. Dezember 2027, in Fenstern von höchstens sieben Tagen. Lokal merkt sich `feed_state.json` den nächsten Start, danach läuft der Extract inkrementell. Browse holt fünf Katalogseiten und zeigt Pagination. Die Bahnklassen stammen aus diesem Katalogausschnitt, nicht aus den Vorbeiflügen.
+**Asteroids.** The feed returns close approaches from 5 November 2026 through 31 December 2027, in windows of at most seven days. Locally, `feed_state.json` stores the next start date, so later extracts continue from there. Browse loads five catalog pages and shows pagination. The orbit classes come from that catalog sample, not from the close approaches.
 
-Staging bereinigt die JSON-Felder. Die Marts sind die Tabellen, die die App abfragt. `dbt test` prüft unter anderem eindeutige Planetennamen und wichtige Felder.
+Staging cleans the JSON fields. The marts are the tables the app queries. `dbt test` checks unique planet names and required fields, among other things.
 
-Rohdaten kommen nicht ins Repo. Von den Daten liegt nur die Warehouse-Datei im Repo, damit die App ohne Extract und ohne API-Key gestartet werden kann.
+Raw data is not in the repository. Of the data, only the warehouse file is committed, so the app can start without an extract and without an API key.
 
 ## GitHub Actions
 
-- **CI** bei Push und Pull Request: installiert die Abhängigkeiten und kompiliert die Python-Dateien.
-- **Pipeline** manuell oder montags um 06:00 UTC: Extract, Load, `dbt run`, `dbt test`. Der Key kommt aus dem Repository-Secret `NASA_API_KEY`. Die neue Datenbank wird als Artifact `space-duckdb` hochgeladen. Die Datei im Repo bleibt der zuletzt committete Stand.
+- **CI** on push and pull request: installs the dependencies and compiles the Python files.
+- **Pipeline** manually or every Monday at 06:00 UTC: extract, load, `dbt run`, `dbt test`. The key comes from the repository secret `NASA_API_KEY`. The new database is uploaded as the `space-duckdb` artifact. The file in the repository stays at the last committed version.
 
-## Datenquellen
+## Data sources
 
-- [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), Tabelle `pscomppars`
-- [NASA NeoWs](https://api.nasa.gov/), Feed und Browse
+- [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), table `pscomppars`
+- [NASA NeoWs](https://api.nasa.gov/), Feed and Browse
